@@ -439,10 +439,102 @@ h1, h2, h3, h4, h5, h6, .title, code, kbd, samp, pre, .katex, nav {
 /* ─── Code ──────────────────────────────────────────────── */
 code, kbd, samp, pre {
   font-family: var(--font-mono);
-  /* Plex Mono's x-height runs larger than Garamond's. */
-  font-size: 0.86em;
+  /* Sized so Plex Mono's lowercase stands as tall as Garamond's around it: their
+     x-heights are 0.516 and 0.400 of the em (OS/2 sxHeight), and 0.400 / 0.516
+     is 0.775. */
+  font-size: 0.775em;
   font-style: normal;
 }
+/* Code inside a block takes the block's size, not 0.775 of it again. */
+pre code, pre kbd, pre samp { font-size: inherit; color: inherit; }
+
+/* Inline code carries a little of the register's cool accent, as the research
+   register's carries ochre (essay-format.css), so it reads as code at a glance. */
+.article-body.solo :not(pre) > code { color: color-mix(in srgb, var(--solo-accent-blue) 45%, var(--solo-text)); }
+.article-body.dial :not(pre) > code { color: color-mix(in srgb, var(--dial-accent-blue) 45%, var(--dial-text)); }
+
+/* Syntax colours. Shiki's css-variables theme names each token's colour as a
+   custom property; each register sets them in its own hues. */
+.article-body {
+  --astro-code-foreground: #ddd4c9;
+  --astro-code-background: rgb(219 160 160 / .055);
+  --astro-code-token-keyword: #8ba8d4;
+  --astro-code-token-string: #d6b48e;
+  --astro-code-token-string-expression: #d6b48e;
+  --astro-code-token-constant: #dba0a0;
+  --astro-code-token-function: #a9c3a0;
+  --astro-code-token-parameter: #e4dbd0;
+  --astro-code-token-punctuation: #8f7f78;
+  --astro-code-token-comment: #7d6b66;
+  --astro-code-token-link: #8ba8d4;
+  --code-rule: rgb(219 160 160 / .28);
+  --caption-ink: #a8988e;
+}
+.article-body.dial {
+  --astro-code-foreground: #cbc8d3;
+  --astro-code-background: rgb(124 160 200 / .06);
+  --astro-code-token-keyword: #8fb0d6;
+  --astro-code-token-string: #cdb88f;
+  --astro-code-token-string-expression: #cdb88f;
+  --astro-code-token-constant: #ae9be2;
+  --astro-code-token-function: #86c0ae;
+  --astro-code-token-parameter: #ccc8c0;
+  --astro-code-token-punctuation: #77738a;
+  --astro-code-token-comment: #6c6880;
+  --astro-code-token-link: #7ca0c8;
+  --code-rule: rgb(124 160 200 / .3);
+  --caption-ink: #9b96a9;
+}
+.article-body.research {
+  --astro-code-foreground: #e2dccb;
+  --astro-code-background: rgb(208 168 92 / .055);
+  --astro-code-token-keyword: #d8b46a;
+  --astro-code-token-string: #b8c08a;
+  --astro-code-token-string-expression: #b8c08a;
+  --astro-code-token-constant: #e0a07a;
+  --astro-code-token-function: #9cc0a8;
+  --astro-code-token-parameter: #e2dccb;
+  --astro-code-token-punctuation: #8a7f66;
+  --astro-code-token-comment: #7f7560;
+  --astro-code-token-link: #dbb877;
+  --code-rule: rgb(208 168 92 / .3);
+  --caption-ink: var(--res-text-muted);
+}
+
+/* Code blocks: a faint panel in the register's hue, set apart from the prose.
+   (Research reports set a long term as a display instead: essay-format.css.) */
+.article-body:not(.essay) pre {
+  margin: 1.7rem 0;
+  padding: 0.95rem 1.15rem 1rem;
+  border-left: 2px solid var(--code-rule);
+  border-radius: 0 3px 3px 0;
+  font-size: calc(var(--body-size) * 0.7);
+  line-height: 1.6;
+  overflow-x: auto;
+  tab-size: 2;
+  -webkit-text-size-adjust: 100%;
+}
+.article-body:not(.essay) pre + p { text-indent: 0; }
+
+/* Listings (<!-- listing -->): a code block with its caption beneath, or in
+   the margin where a page has one (essay-format.css). */
+.article-body figure.listing { margin: 1.8rem 0; }
+.article-body figure.listing > pre { margin: 0; }
+.article-body figure.listing > figcaption,
+.article-body figure.embed-figure > figcaption {
+  margin-top: 0.7rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--caption-ink);
+  text-indent: 0;
+}
+.article-body figure.listing > figcaption strong,
+.article-body figure.embed-figure > figcaption strong { font-weight: 500; color: var(--astro-code-foreground); }
+/* Embeds (<!-- embed -->): the provider's own player, full column width. */
+.article-body figure.embed-figure { margin: 2rem 0; }
+.article-body .embed-frame { border-radius: 6px; overflow: hidden; background: var(--article-surface); }
+.article-body .embed-frame iframe { display: block; width: 100%; border: 0; }
+.article-body p.embed-link { margin: 0.45rem 0 0; font-size: 0.9rem; text-indent: 0; }
 
 /* ─── Reduced motion ─────────────────────────────────────── */
 /* The background systems draw their finished trace at once (see

@@ -34,7 +34,10 @@ client-side JS.
 
 Research reports use the interactive essay format approved on 2026-11-15
 (`prototypes/essay-format/PROPOSAL.md`). `src/lib/essay-format.mjs` applies it to
-the `research` collection only; other pieces render exactly as before.
+the `research` collection. Dialogues share its margin notes only (Maxine's
+request, 2026-12-09): the same footnote markup and page script, with the gutter
+from 1150 px, since a dialogue's column is centred. Writing pieces render as
+before.
 
 - **Notes:** ordinary Markdown footnotes. On screens 1100 px and wider the page
   script moves each note beside its first referring paragraph, a size smaller
@@ -178,8 +181,41 @@ Without the variable, neither plugin is loaded, and pages are byte-for-byte as b
 - **Always dark.** `:root` declares `color-scheme: dark`, so an SVG image's own
   `prefers-color-scheme` rules pick their dark variant here even when the
   reader's system is light (GitHub shows the light variant on its light theme).
-- **Code** is set in IBM Plex Mono, self-hosted via `@fontsource/ibm-plex-mono`;
-  in the research register it is tinted toward ochre.
+- **Code** is set in IBM Plex Mono, self-hosted via `@fontsource/ibm-plex-mono`,
+  at 0.775em, where its lowercase stands as tall as Garamond's (x-heights 0.516
+  and 0.400 of the em). Inline code is tinted toward the register's accent:
+  ochre in research, cool blue in writing and dialogues.
+- **Code blocks** are syntax-highlighted (Shiki's `css-variables` theme; each
+  register sets the token colours in `global.css`) and sit on a faint panel with
+  a rule at the left. Research reports set them as displays instead.
+- **Listings:** a captioned code block, in any collection.
+
+  ````md
+  <!-- listing #lst-sources -->
+
+  ```toml
+  …
+  ```
+
+  **Listing 1. Title.** Caption …
+  ````
+
+  The id is optional; the caption paragraph is required. The caption sits beneath
+  the code, or in the margin where the page has one (research reports from
+  1100 px, dialogues from 1150 px).
+- **Embeds:** a provider's own player, in any collection.
+
+  ```md
+  <!-- embed #fig-song src="https://www.udio.com/…" title="Song title, on Udio" height="228" link="https://www.udio.com/songs/…" -->
+
+  **Figure 2. Title.** Caption …
+  ```
+
+  Copy `src` (and `height`) from the provider's own embed snippet. `src` must be
+  https on a host listed in `EMBED_PROVIDERS` (`src/lib/site-blocks.mjs`; Udio
+  for now). `title` names the player for screen readers; `link`, optional, adds
+  an "Open on …" link beneath it. The iframe loads lazily and is sandboxed to
+  scripts, its own origin and popups. Anything else fails the build.
 - **Glyphs the fonts lack.** EB Garamond and Plex Mono have no arrows, set brackets `⟦ ⟧`,
   geometric shapes `△ □ ○`, relations such as `∈`, subscript digits or fractions such as `⅛ ⅜ ⅝`, and Plex Mono has no
   Greek. Self-hosted fallback faces cover exactly those, behind each font in its stack:
