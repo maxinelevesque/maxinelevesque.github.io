@@ -71,6 +71,11 @@
 /* ─── Base ───────────────────────────────────────────────── */
 html {
   font-size: 16px;
+  /* No automatic text enlargement (iOS Safari in landscape): it enlarges small
+     sizes more than large ones, so code, notes and captions lose their
+     proportion to the prose. The layout is already responsive. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   /* Match the body theme so mobile overscroll / iOS bounce / desktop
@@ -447,6 +452,14 @@ code, kbd, samp, pre {
 }
 /* Code inside a block takes the block's size, not 0.775 of it again. */
 pre code, pre kbd, pre samp { font-size: inherit; color: inherit; }
+/* Where the browser can, inline code keeps the prose's font size and matches its
+   x-height directly (Garamond's 0.400): exact for any monospace face that loads,
+   and iOS text autosizing, which enlarges smaller font sizes more, then treats
+   code and prose alike. */
+@supports (font-size-adjust: 0.4) {
+  code, kbd, samp { font-size: 1em; font-size-adjust: 0.4; }
+  pre, pre code, pre kbd, pre samp { font-size-adjust: none; }
+}
 
 /* Inline code carries a little of the register's cool accent, as the research
    register's carries ochre (essay-format.css), so it reads as code at a glance. */
