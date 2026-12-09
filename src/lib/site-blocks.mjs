@@ -13,7 +13,7 @@
 // becomes <figure id="lst-sources" class="listing"> holding the code block and a
 // <figcaption>. The id is optional; the caption paragraph is required.
 //
-//   <!-- embed #fig-song src="https://www.udio.com/…" title="Song, on Udio" height="228" link="https://www.udio.com/songs/…" -->
+//   <!-- embed #fig-song src="https://w.soundcloud.com/player/?url=…" title="Song, on SoundCloud" height="300" link="https://soundcloud.com/…" -->
 //
 //   **Figure 2. Title.** Caption …
 //
@@ -27,6 +27,9 @@ const NAME = /^[a-z][a-z0-9-]*$/;
 // Providers whose players may be embedded, by host. `height` is the default
 // iframe height in CSS pixels when the marker doesn't give one.
 export const EMBED_PROVIDERS = {
+  // SoundCloud's widget: src="https://w.soundcloud.com/player/?url=<track>&visual=true…",
+  // as its Share → Embed (or oEmbed) gives it.
+  'w.soundcloud.com': { name: 'SoundCloud', height: 300 },
   'www.udio.com': { name: 'Udio', height: 228 },
   'udio.com': { name: 'Udio', height: 228 },
 };

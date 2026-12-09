@@ -206,14 +206,14 @@ Without the variable, neither plugin is loaded, and pages are byte-for-byte as b
 - **Embeds:** a provider's own player, in any collection.
 
   ```md
-  <!-- embed #fig-song src="https://www.udio.com/…" title="Song title, on Udio" height="228" link="https://www.udio.com/songs/…" -->
+  <!-- embed #fig-song src="https://w.soundcloud.com/player/?url=…&visual=true" title="Song title, on SoundCloud" height="300" link="https://soundcloud.com/…" -->
 
   **Figure 2. Title.** Caption …
   ```
 
   Copy `src` (and `height`) from the provider's own embed snippet. `src` must be
-  https on a host listed in `EMBED_PROVIDERS` (`src/lib/site-blocks.mjs`; Udio
-  for now). `title` names the player for screen readers; `link`, optional, adds
+  https on a host listed in `EMBED_PROVIDERS` (`src/lib/site-blocks.mjs`: SoundCloud's
+  widget host `w.soundcloud.com`, and Udio). `title` names the player for screen readers; `link`, optional, adds
   an "Open on …" link beneath it. The iframe loads lazily and is sandboxed to
   scripts, its own origin and popups. Anything else fails the build.
 - **Glyphs the fonts lack.** EB Garamond and Plex Mono have no arrows, set brackets `⟦ ⟧`,

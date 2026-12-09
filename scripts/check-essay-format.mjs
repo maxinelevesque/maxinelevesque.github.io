@@ -140,6 +140,9 @@ assert.match(await renderBlocks('<!-- listing -->\n\n```\nx\n```\n\nCaption.'), 
 const embed = await renderBlocks('<!-- embed #fig-song src="https://www.udio.com/embed/abc" title="A song, on Udio" height="240" link="https://www.udio.com/songs/abc" -->\n\n**Figure 1. A song.** Caption.');
 assert.match(embed, /<figure id="fig-song" class="embed-figure" data-embed="udio">\s*<div class="embed-frame"><iframe src="https:\/\/www\.udio\.com\/embed\/abc" title="A song, on Udio" height="240" style="height: 240px" loading="lazy"[^>]*sandbox="[^"]+"><\/iframe><\/div>\s*<p class="embed-link"><a href="https:\/\/www\.udio\.com\/songs\/abc">Open on Udio<\/a><\/p>\s*<figcaption><strong>Figure 1\. A song\.<\/strong> Caption\.<\/figcaption>/);
 assert.equal(parseEmbedMarker('<!-- embed src="https://udio.com/x" title="T" -->').height, 228, 'A provider supplies a default height.');
+const cloud = await renderBlocks('<!-- embed src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F1&visual=true" title="T" link="https://soundcloud.com/a/b" -->\n\nCaption.');
+assert.match(cloud, /data-embed="soundcloud"[\s\S]*src="https:\/\/w\.soundcloud\.com\/player\/\?url=https%3A%2F%2Fapi\.soundcloud\.com%2Ftracks%2F1&#x26;visual=true"[^>]*height="300"[\s\S]*Open on SoundCloud/);
+assert.throws(() => parseEmbedMarker('<!-- embed src="https://soundcloud.com/a/b" title="T" -->'), undefined, 'A track page is not the player.');
 assert.equal(parseListingMarker('<!-- an ordinary comment -->'), null);
 assert.equal(parseEmbedMarker('<!-- embedded below -->'), null);
 for (const bad of [
