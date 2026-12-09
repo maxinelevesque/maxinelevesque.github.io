@@ -182,8 +182,10 @@ Without the variable, neither plugin is loaded, and pages are byte-for-byte as b
   `prefers-color-scheme` rules pick their dark variant here even when the
   reader's system is light (GitHub shows the light variant on its light theme).
 - **Code** is set in IBM Plex Mono, self-hosted via `@fontsource/ibm-plex-mono`,
-  at 0.775em, where its lowercase stands as tall as Garamond's (x-heights 0.516
-  and 0.400 of the em). Inline code is tinted toward the register's accent:
+  with its lowercase as tall as Garamond's: `font-size-adjust: 0.4` at the
+  prose's size where supported, else 0.775em (x-heights 0.516 and 0.400 of the
+  em). Automatic text enlargement is off (`text-size-adjust: 100%`), since iOS
+  enlarges small sizes more than large ones. Inline code is tinted toward the register's accent:
   ochre in research, cool blue in writing and dialogues.
 - **Code blocks** are syntax-highlighted (Shiki's `css-variables` theme; each
   register sets the token colours in `global.css`) and sit on a faint panel with
