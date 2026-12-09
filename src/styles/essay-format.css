@@ -10,36 +10,36 @@
   --essay-bg: var(--res-bg);
 }
 .essay { position: relative; }
-.essay [hidden] { display: none !important; }
+:is(.essay, .with-notes) [hidden] { display: none !important; }
 .essay :focus-visible { outline: 2px solid var(--essay-accent); outline-offset: 4px; }
 
-/* Margin notes */
-.essay .noted-block { position: relative; margin: 0; }
+/* Margin notes (research reports and dialogues) */
+:is(.essay, .with-notes) .noted-block { position: relative; margin: 0; }
 /* Specific enough to beat the site's `p:first-child` rule: a paragraph with
    notes is still indented like any other. */
-.article-body.essay .noted-block > p { text-indent: 2em; }
-.article-body.essay :is(h2, h3, hr, blockquote, .abstract, figure, .table-wrap, .cards) + .noted-block > p,
-.article-body.essay .noted-block:first-child > p,
-.article-body.essay .noted-block > p.continues { text-indent: 0; }
+.article-body:is(.essay, .with-notes) .noted-block > p { text-indent: 2em; }
+.article-body:is(.essay, .with-notes) :is(h2, h3, hr, blockquote, .abstract, figure, aside, .table-wrap, .cards) + .noted-block > p,
+.article-body:is(.essay, .with-notes) .noted-block:first-child > p,
+.article-body:is(.essay, .with-notes) .noted-block > p.continues { text-indent: 0; }
 .article-body.essay :is(.table-wrap, .page-switch, .cards) + p { text-indent: 0; }
 /* Anchored headings, figures and notes stop below the stuck page switch. */
 .essay :is(h2, h3, h4, [id]) { scroll-margin-top: 3.5rem; }
-.essay .column-notes { padding-left: 1.35rem; margin: 0; }
-.essay .column-note {
+:is(.essay, .with-notes) .column-notes { padding-left: 1.35rem; margin: 0; }
+:is(.essay, .with-notes) .column-note {
   margin: 0 0 .8rem;
   color: var(--essay-muted);
   font-size: .95rem;
   line-height: 1.5;
   scroll-margin-top: 1rem;
 }
-.essay .column-note p { display: inline; font-size: inherit; line-height: inherit; text-indent: 0; }
-.essay .column-note:last-child { margin-bottom: 0; }
-.essay .column-note::marker { color: var(--essay-accent); font-variant-numeric: lining-nums; }
-.essay .column-note:target { outline: 1px solid var(--essay-accent); outline-offset: .3rem; }
+:is(.essay, .with-notes) .column-note p { display: inline; font-size: inherit; line-height: inherit; text-indent: 0; }
+:is(.essay, .with-notes) .column-note:last-child { margin-bottom: 0; }
+:is(.essay, .with-notes) .column-note::marker { color: var(--essay-accent); font-variant-numeric: lining-nums; }
+:is(.essay, .with-notes) .column-note:target { outline: 1px solid var(--essay-accent); outline-offset: .3rem; }
 /* Beside their paragraph, notes are a size smaller and set closer, and need no
    return link; collected at the end, they keep it. */
-.essay .column-notes .column-note { font-size: .88rem; line-height: 1.42; }
-.essay .column-notes .data-footnote-backref { display: none; }
+:is(.essay, .with-notes) .column-notes .column-note { font-size: .88rem; line-height: 1.42; }
+:is(.essay, .with-notes) .column-notes .data-footnote-backref { display: none; }
 
 /* Code in the research register carries a little ochre, to stand apart from
    the prose. A long term is displayed, like an equation. */
@@ -89,9 +89,9 @@
    otherwise it scrolls. */
 .essay .table-wrap { margin: 1.8rem 0; overflow-x: auto; }
 .essay .table-wrap table { margin: 0; }
-.essay .essay-endnotes { margin-top: 3rem; }
-.essay .essay-endnotes ol { margin-bottom: 0; padding-left: 1.35rem; }
-.essay .essay-endnotes .column-note p { font-size: inherit; }
+:is(.essay, .with-notes) .essay-endnotes { margin-top: 3rem; }
+:is(.essay, .with-notes) .essay-endnotes ol { margin-bottom: 0; padding-left: 1.35rem; }
+:is(.essay, .with-notes) .essay-endnotes .column-note p { font-size: inherit; }
 
 /* Theorem boxes and collapsible boxes ([!DETAILS], under any label) */
 .essay .theorem { margin: 1.6rem 0; border-left: 2px solid var(--essay-accent); padding-left: 1rem; }
@@ -172,6 +172,33 @@
   .essay details[data-layout='full'] { width: calc(100% + 32rem); max-width: none; margin-left: -16rem; }
 }
 
+/* Dialogues: margin notes, and the captions of listings and embeds, in a
+   right gutter once the centred column leaves room for it (the page script
+   uses the same width). Hand-drawn figures keep their captions beneath. */
+.article-body.dial.with-notes {
+  --essay-text: var(--dial-text);
+  --essay-muted: #8a8596;
+  --essay-accent: var(--dial-accent);
+  --essay-rule: var(--dial-rule);
+  --essay-bg: var(--dial-bg);
+  position: relative;
+}
+@media (min-width: 1150px) {
+  .with-notes .column-notes,
+  .with-notes :is(figure.listing, figure.embed-figure) > figcaption {
+    position: absolute;
+    left: calc(100% + 2.75rem);
+    top: 0;
+    width: 13rem;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  .with-notes .column-notes { padding-left: 1.35rem; }
+  .with-notes :is(figure.listing, figure.embed-figure) { position: relative; }
+  .with-notes :is(figure.listing, figure.embed-figure) > figcaption { margin-top: 0; font-size: .88rem; line-height: 1.42; }
+}
+
 /* The page-level switch (e.g. the calculus), shown only when scripts run.
    Above the article by default; where the piece places it, it sits in the
    text until scrolled past, then sticks to the top of the window. */
@@ -221,7 +248,8 @@
 
 @media print {
   .page-switch { display: none !important; }
-  .essay .noted-block { display: block; width: auto; }
+  :is(.essay, .with-notes) .noted-block { display: block; width: auto; }
+  .with-notes :is(figure.listing, figure.embed-figure) > figcaption { position: static; width: auto; margin: .7rem 0 0; }
   .essay figure[data-layout] { width: 100%; max-width: 100%; margin-left: 0; }
   .essay figure[data-layout] > figcaption { position: static; width: auto; margin: 1.2rem 0 0; }
 }

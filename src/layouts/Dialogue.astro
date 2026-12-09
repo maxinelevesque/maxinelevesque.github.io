@@ -1,5 +1,6 @@
 ---
 import Base from './Base.astro';
+import '../styles/essay-format.css';
 
 interface Props {
   frontmatter: {
@@ -60,7 +61,7 @@ const coauthor = frontmatter.coauthor ?? 'Claude';
 
       <div class="rule"></div>
 
-      <div class="article-body dial">
+      <div class="article-body dial with-notes">
         <slot />
       </div>
 
@@ -76,6 +77,18 @@ const coauthor = frontmatter.coauthor ?? 'Claude';
       </div>
     </div>
   </div>
+
+  <script>
+    // Margin notes beside their paragraphs on wide screens, as in research
+    // reports; listings and embeds put their captions there too. The column is
+    // centred here, so the gutter needs a wider window than a report's.
+    import { initColumnNotes } from '../components/essays/column-notes.js';
+    const body = document.querySelector('.article-body.with-notes');
+    if (body) initColumnNotes([body], {
+      captions: 'figure.listing > figcaption, figure.embed-figure > figcaption',
+      query: 'screen and (min-width: 1150px)',
+    });
+  </script>
 
   <script>
     import { initSystem, SYSTEM_NAMES } from '../components/dynamical-systems.js';

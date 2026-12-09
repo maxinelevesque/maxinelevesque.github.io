@@ -1,7 +1,17 @@
 // A single right gutter holds notes and figure captions independently of the
 // reading column. Notes retain one DOM copy and return to bottom footnotes on
 // narrow screens. Long margin content never increases a paragraph's height.
-export function initColumnNotes(contents) {
+//
+// Research reports put every non-full figure's caption in the gutter. Dialogues
+// pass their own `captions` (listings and embeds only: a hand-drawn figure keeps
+// its caption beneath it) and the width at which their centred column leaves
+// room for the gutter.
+const DEFAULTS = {
+  captions: 'figure:not([data-layout="full"]) > figcaption',
+  query: 'screen and (min-width: 1100px)',
+};
+export function initColumnNotes(contents, options = {}) {
+  const { captions: captionSelector, query } = { ...DEFAULTS, ...options };
   for (const content of contents) {
     if (content.dataset.notesReady) continue;
     const section = content.querySelector('.essay-endnotes');
@@ -9,9 +19,9 @@ export function initColumnNotes(contents) {
     const notes = [...(endnotes?.children ?? [])];
     const byId = new Map(notes.map((note) => [note.id, note]));
     const margins = [...content.querySelectorAll('[data-note-ids]')];
-    const captions = [...content.querySelectorAll('figure:not([data-layout="full"]) > figcaption')];
-    const items = [...content.querySelectorAll('[data-note-ids], figure:not([data-layout="full"]) > figcaption')];
-    const wide = window.matchMedia('screen and (min-width: 1100px)');
+    const captions = [...content.querySelectorAll(captionSelector)];
+    const items = [...content.querySelectorAll(`[data-note-ids], ${captionSelector}`)];
+    const wide = window.matchMedia(query);
     let marginMode = false;
     let frame = 0;
 

@@ -8,6 +8,7 @@ import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 import remarkMath from 'remark-math';
 import { remarkEssayFormat, rehypeEssayBlocks, rehypeColumnNotes, parseFigureMarker } from '../src/lib/essay-format.mjs';
 import remarkAbstract from '../src/lib/remark-abstract.mjs';
+import { remarkSiteBlocks, parseEmbedMarker, parseListingMarker } from '../src/lib/site-blocks.mjs';
 
 const make = (opts) => createMarkdownProcessor({
   syntaxHighlight: false, smartypants: false,
@@ -130,4 +131,41 @@ for (const broken of [
   '<!-- figure #f component="x" -->\n\n![A.](a.svg)\n\nC.\n\n<!-- figure #f component="x" -->\n\n![A.](a.svg)\n\nC.', // duplicate id
 ]) await assert.rejects(render(broken), undefined, broken);
 
-console.log('Essay format checks passed: figure markers and fallbacks, layouts, containers, abstracts, 32 margin notes, page switch, continuing paragraphs, proof and definition links, tables, cards, collection scoping.');
+// Site-wide blocks: listings and embeds, in every collection.
+const blocks = await createMarkdownProcessor({ syntaxHighlight: false, smartypants: false, remarkPlugins: [remarkSiteBlocks] });
+const renderBlocks = async (md) => (await blocks.render(md)).code;
+const listing = await renderBlocks('<!-- listing #lst-a -->\n\n```toml\nx = 1\n```\n\n**Listing 1. Sources.** A caption.');
+assert.match(listing, /<figure id="lst-a" class="listing">\s*<pre><code class="language-toml">x = 1\n<\/code><\/pre>\s*<figcaption><strong>Listing 1\. Sources\.<\/strong> A caption\.<\/figcaption>\s*<\/figure>/);
+assert.match(await renderBlocks('<!-- listing -->\n\n```\nx\n```\n\nCaption.'), /<figure class="listing">/, 'A listing id is optional.');
+const embed = await renderBlocks('<!-- embed #fig-song src="https://www.udio.com/embed/abc" title="A song, on Udio" height="240" link="https://www.udio.com/songs/abc" -->\n\n**Figure 1. A song.** Caption.');
+assert.match(embed, /<figure id="fig-song" class="embed-figure" data-embed="udio">\s*<div class="embed-frame"><iframe src="https:\/\/www\.udio\.com\/embed\/abc" title="A song, on Udio" height="240" style="height: 240px" loading="lazy"[^>]*sandbox="[^"]+"><\/iframe><\/div>\s*<p class="embed-link"><a href="https:\/\/www\.udio\.com\/songs\/abc">Open on Udio<\/a><\/p>\s*<figcaption><strong>Figure 1\. A song\.<\/strong> Caption\.<\/figcaption>/);
+assert.equal(parseEmbedMarker('<!-- embed src="https://udio.com/x" title="T" -->').height, 228, 'A provider supplies a default height.');
+const cloud = await renderBlocks('<!-- embed src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F1&visual=true" title="T" link="https://soundcloud.com/a/b" -->\n\nCaption.');
+assert.match(cloud, /data-embed="soundcloud"[\s\S]*src="https:\/\/w\.soundcloud\.com\/player\/\?url=https%3A%2F%2Fapi\.soundcloud\.com%2Ftracks%2F1&#x26;visual=true"[^>]*height="300"[\s\S]*Open on SoundCloud/);
+assert.throws(() => parseEmbedMarker('<!-- embed src="https://soundcloud.com/a/b" title="T" -->'), undefined, 'A track page is not the player.');
+assert.equal(parseListingMarker('<!-- an ordinary comment -->'), null);
+assert.equal(parseEmbedMarker('<!-- embedded below -->'), null);
+for (const bad of [
+  '<!-- listing #lst-a extra="1" -->',
+  '<!-- embed src="https://example.com/player" title="T" -->',      // host not allowed
+  '<!-- embed src="http://www.udio.com/embed/x" title="T" -->',     // not https
+  '<!-- embed src="https://www.udio.com/embed/x" -->',              // no title
+  '<!-- embed src="https://www.udio.com/embed/x" title="T" height="tall" -->',
+  '<!-- embed src="https://www.udio.com/embed/x" title="T" autoplay="1" -->',
+  '<!-- embed src="https://www.udio.com/embed/x" title="T" link="javascript:alert(1)" -->',
+]) assert.throws(() => parseListingMarker(bad) ?? parseEmbedMarker(bad), undefined, bad);
+for (const broken of [
+  '<!-- listing -->\n\nNot code.\n\nCaption.',
+  '<!-- listing -->\n\n```\nx\n```',
+  '<!-- embed src="https://www.udio.com/embed/x" title="T" -->',
+]) await assert.rejects(renderBlocks(broken), undefined, broken);
+
+// Margin notes reach dialogues; the rest of the format doesn't.
+const notes = await createMarkdownProcessor({ syntaxHighlight: false, smartypants: false,
+  remarkPlugins: [remarkEssayFormat], rehypePlugins: [rehypeEssayBlocks, rehypeColumnNotes] });
+const dialogue = (await notes.render('Text.[^a]\n\n> [!DETAILS] Box\n>\n> Body.\n\n[^a]: Note.', { fileURL: new URL('file:///site/src/content/dialogues/x.md') })).code;
+assert.match(dialogue, /class="noted-block"/);
+assert.match(dialogue, /class="footnotes essay-endnotes"/);
+assert.doesNotMatch(dialogue, /class="disclosure"/, 'Dialogues get margin notes only.');
+
+console.log('Essay format checks passed: figure markers and fallbacks, layouts, containers, abstracts, 32 margin notes, page switch, continuing paragraphs, proof and definition links, tables, cards, collection scoping; listings and embeds; dialogue margin notes.');

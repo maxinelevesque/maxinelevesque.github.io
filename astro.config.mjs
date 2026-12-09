@@ -3,6 +3,7 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import remarkAbstract from './src/lib/remark-abstract.mjs';
 import { remarkEssayFormat, rehypeEssayBlocks, rehypeColumnNotes } from './src/lib/essay-format.mjs';
+import { remarkSiteBlocks } from './src/lib/site-blocks.mjs';
 import { REVIEW_SOURCE_MAP, remarkReviewDisplays, rehypeReviewSourceMap } from './src/lib/review-source-map.mjs';
 
 // Review previews only (REVIEW_SOURCE_MAP=1): every block carries its source lines
@@ -32,8 +33,10 @@ export default defineConfig({
     // it to static HTML at build time (KaTeX CSS is loaded in Base.astro).
     // No client-side JS — safe for static GitHub Pages hosting.
     // The interactive essay format (figures, theorem boxes, margin notes)
-    // applies to research reports only; see src/lib/essay-format.mjs.
-    remarkPlugins: [remarkMath, remarkAbstract, remarkEssayFormat, ...review.remark],
+    // applies to research reports; margin notes to dialogues too. See
+    // src/lib/essay-format.mjs. Listings and embeds work everywhere
+    // (src/lib/site-blocks.mjs).
+    remarkPlugins: [remarkMath, remarkAbstract, remarkSiteBlocks, remarkEssayFormat, ...review.remark],
     rehypePlugins: [rehypeKatex, rehypeEssayBlocks, rehypeColumnNotes, ...review.rehype],
     shikiConfig: {
       theme: 'css-variables',

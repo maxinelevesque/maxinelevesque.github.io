@@ -23,6 +23,9 @@
 // indented, as in LaTeX. Links to Lean files are proof links (or definition links).
 
 export const ESSAY_COLLECTIONS = ['research'];
+// Margin notes reach further than the rest of the format: dialogues have them
+// too (Maxine's request, 2026-12-09), with the same markup and page script.
+export const NOTE_COLLECTIONS = ['research', 'dialogues'];
 export const LAYOUTS = ['center', 'left', 'full'];
 const NAME = /^[a-z][a-z0-9-]*$/;
 
@@ -186,7 +189,7 @@ export function rehypeEssayBlocks({ collections = ESSAY_COLLECTIONS, always = fa
 // list follows each note's first referring block; on wide screens the page
 // script moves the same list items there, keeping one copy of each note and
 // all reference and backlink ids.
-export function rehypeColumnNotes({ collections = ESSAY_COLLECTIONS, always = false } = {}) {
+export function rehypeColumnNotes({ collections = NOTE_COLLECTIONS, always = false } = {}) {
   return (tree, file) => {
     if (!always && !inEssayCollection(file, collections)) return;
     const section = tree.children.find((node) => node.tagName === 'section' && node.properties?.dataFootnotes !== undefined);
