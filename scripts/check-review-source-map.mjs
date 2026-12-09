@@ -65,6 +65,25 @@ for (const m of code.matchAll(/<p [^>]*data-src="[^:]+:(\d+)-(\d+)"[^>]*>([^<]{1
   assert.ok(span.includes(words), `paragraph at ${a}-${b} starts with "${words}"`);
 }
 
+// Raw HTML in a piece reaches rehype as one string: each block-level tag in it gets the lines
+// from its opening to its closing tag. Nested tags on the same lines keep the innermost; side by
+// side ones on one line all go without, and a comment there lands on the block around them.
+const rawStart = firstLine;
+const rawCode = await render([
+  '<aside class="bl-voice"><p><b>Maxine</b> A quote box.</p></aside>',
+  '',
+  '<figure class="bl-fig" id="fig-raw">',
+  '<svg viewBox="0 0 10 10"><text x="1" y="1">D5</text></svg>',
+  '<div class="bl-notes"><p class="a">One.</p><p class="b">Two.</p></div>',
+  '<figcaption id="fig-raw-cap"><b>Figure 9.</b> A caption.</figcaption>',
+  '</figure>',
+  '',
+].join('\n'));
+assert.match(rawCode, new RegExp(`<aside class="bl-voice"><p ${src(rawStart)}>`), 'a quote box’s paragraph has its line');
+assert.match(rawCode, new RegExp(`<figure ${src(rawStart + 2, rawStart + 6)} class="bl-fig"`), 'a raw figure spans its tags');
+assert.match(rawCode, new RegExp(`<figcaption ${src(rawStart + 5)} id="fig-raw-cap">`), 'its caption has its own line');
+assert.match(rawCode, /<p class="a">One\.<\/p><p class="b">/, 'paragraphs sharing a line get none');
+
 // Astro may hand over the body with blank lines in front; positions still map.
 assert.equal(await render('\n\n' + body), code);
 // A page with no entry in the map is left alone.

@@ -55,6 +55,55 @@ export function remarkReviewDisplays() {
   };
 }
 
+// Raw HTML written in a piece (an <aside>, a <figure> with its own <figcaption>) reaches rehype as
+// one `raw` node, a string with the position of the whole HTML block. Each block-level tag in it
+// is placed by its own lines: from the line of its opening tag to the line of its closing tag.
+// Where that is ambiguous it gets none, and a comment there lands on the nearest block around it
+// that has lines: of tags on the same lines, nested ones keep the innermost (an <aside> holding
+// one <p>), and side by side ones (several <p> on one line) all go without. A tag that already
+// has data-src, or isn't closed within the block, is left alone.
+const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta',
+  'source', 'track', 'wbr']);
+const TAG = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
+
+export function placeRawHtml(html, firstLine, srcOf) {
+  const lineAt = (i) => firstLine + (html.slice(0, i).match(/\n/g)?.length ?? 0);
+  const found = []; const stack = []; let skipping = null;
+  for (const m of html.matchAll(TAG)) {
+    const [whole, close, rawTag, attrs] = m;
+    if (whole.startsWith('<!--')) continue;
+    const tag = rawTag.toLowerCase();
+    if (skipping) { if (close && tag === skipping) skipping = null; continue; }
+    if (close) {
+      const i = stack.map((e) => e.tag).lastIndexOf(tag);
+      if (i < 0) continue;
+      stack.splice(i)[0].end = lineAt(m.index); // tags it closes implicitly (an unclosed <p>) get no lines
+      continue;
+    }
+    if (tag === 'script' || tag === 'style') { if (!/\/\s*$/.test(attrs)) skipping = tag; continue; }
+    if (VOID.has(tag) || /\/\s*$/.test(attrs)) continue;
+    const e = { tag, at: m.index + 1 + rawTag.length, start: lineAt(m.index), end: null, parent: stack.at(-1) ?? null,
+      has: /(?:^|\s)data-src\s*=/i.test(attrs) };
+    stack.push(e); found.push(e);
+  }
+  const within = (e, a) => { for (let p = e.parent; p; p = p.parent) if (p === a) return true; return false; };
+  const blocks = found.filter((e) => BLOCKS.has(e.tag) && e.end !== null && !e.has);
+  const keep = new Set();
+  const groups = new Map();
+  for (const e of blocks) groups.set(`${e.start}-${e.end}`, [...(groups.get(`${e.start}-${e.end}`) ?? []), e]);
+  for (const group of groups.values()) {
+    const inner = group.filter((e) => !group.some((o) => o !== e && within(o, e)));
+    const outer = group.filter((e) => !group.some((o) => o !== e && within(e, o)));
+    if (inner.length === 1) keep.add(inner[0]);
+    else if (outer.length === 1) keep.add(outer[0]);
+  }
+  let out = html;
+  for (const e of [...keep].sort((a, b) => b.at - a.at)) {
+    out = `${out.slice(0, e.at)} data-src="${srcOf(e.start, e.end).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"${out.slice(e.at)}`;
+  }
+  return out;
+}
+
 export function rehypeReviewSourceMap({ map = loadSourceMap() } = {}) {
   return (tree, file) => {
     const slug = slugOf(file);
@@ -75,6 +124,10 @@ export function rehypeReviewSourceMap({ map = loadSourceMap() } = {}) {
 
     const visit = (node, inNotesHeading) => {
       for (const child of node.children ?? []) {
+        if (child.type === 'raw' && child.position && /<[a-zA-Z]/.test(child.value)) {
+          child.value = placeRawHtml(child.value, child.position.start.line, src);
+          continue;
+        }
         if (child.type !== 'element') continue;
         const props = (child.properties ??= {});
         if (isDisplayMath(child)) {
